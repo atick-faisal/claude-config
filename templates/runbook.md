@@ -20,10 +20,17 @@
          PowerShell profile that every existing runbook uses, and ends with
          the FINISHED line, which gives the record its wall clock;
        - copies a results CSV it wants back into
-         `logs\$D-$TASK-<what-ran>.csv`, so the Bundle section carries it.
+         `logs\$D-$TASK-<what-ran>.csv`, so the Bundle section carries it;
+       - sits inside the `if ($RUNBOOK -ne ...) { ... } else { ... }` guard,
+         with every line in the else branch. Server windows stay open for
+         days, and one that skipped this runbook's step 0 still holds an
+         older $D, $TASK and run variables: on 2026-12-03 that sent a whole
+         run's logs out under another task's name. The guard has to wrap the
+         step: the console runs a pasted block line by line, so a `throw` on
+         its first line would not stop the lines after it.
 
      Steps that run at once go in separate windows. Each window pastes step 0
-     first, and the step says so.
+     first, even one already open, and the step says so.
 
      BUNDLE — copy the section verbatim. Its PowerShell writes the bundle
      format, and skills/log-experiment/unbundle.py reads it. That script's
@@ -48,7 +55,7 @@ and roughly how long each takes. Bundle always runs last.>
 
 ---
 
-## 0. Session setup — paste into every new window
+## 0. Session setup — paste into every window, even one already open
 
 On the Mac first: `git push`, so the server can pull `<git-sha>`.
 
@@ -57,6 +64,7 @@ cd <server-repo-path>
 git pull
 git log -1 --oneline        # expect <git-sha> or later
 
+$RUNBOOK = '<yyyy-mm-dd>-<TASK-ID>-<what-runs>'   # every step refuses to run without this exact value
 $D    = Get-Date -Format yyyy-MM-dd
 $TASK = '<TASK-ID>'
 New-Item -ItemType Directory -Force logs | Out-Null
@@ -70,12 +78,14 @@ New-Item -ItemType Directory -Force logs | Out-Null
 <step-notes — what the step does, how long it takes, and what to do if it stops.>
 
 ```powershell
-$log = "logs\$D-$TASK-<what-ran>.txt"
-& {
-    Write-Provenance -Command "<command>"
-    <command>
-    "=== FINISHED $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss zzz') ==="
-} 2>&1 | Tee-Object $log
+if ($RUNBOOK -ne '<yyyy-mm-dd>-<TASK-ID>-<what-runs>') { Write-Warning "This window's step 0 is '$RUNBOOK', not this runbook's. Paste this runbook's step 0, then this step again." } else {
+    $log = "logs\$D-$TASK-<what-ran>.txt"
+    & {
+        Write-Provenance -Command "<command>"
+        <command>
+        "=== FINISHED $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss zzz') ==="
+    } 2>&1 | Tee-Object $log
+}
 ```
 
 ---
@@ -88,7 +98,8 @@ clipboard, and saves a copy as `logs\$D-$TASK-bundle.txt`.
 
 ```powershell
 & {
-    if (-not $D -or -not $TASK) { throw 'Paste step 0 into this window first: $D and $TASK are not set.' }
+    if (-not $RUNBOOK -or -not $D -or -not $TASK) { throw 'Paste step 0 into this window first: $RUNBOOK, $D and $TASK are not all set.' }
+    "Bundling $TASK for runbook $RUNBOOK. If that is not the runbook you just ran, stop and paste its step 0."
     $logs  = (Get-Item logs).FullName   # .NET resolves relative paths against its own directory, not $PWD
     $files = @(Get-ChildItem $logs -File | Where-Object {
         $_.Name -like "????-??-??-$TASK-*" -and $_.Extension -in '.txt', '.csv' -and $_.Name -notlike '*-bundle.txt'
