@@ -28,6 +28,7 @@ CASES = [
     (ALLOW, "real -m with the opt-out", 'git commit -m "chore: x [no-task]"'),
     (ALLOW, "roadmap phase ID, single digit", 'git commit -m "docs: x (P5-8)"'),
     (ALLOW, "roadmap phase sub-task ID", 'git commit -m "docs: x (P3-12c)"'),
+    (ALLOW, "exploration idea ID, in no tasks.md", 'git commit -m "feat: x (IDEA-07)"'),
     (BLOCK, "UTF-8 is not a task ID", 'git commit -m "fix: read as (UTF-8)"'),
     (BLOCK, "ADR-1 is not a task ID", 'git commit -m "docs: per (ADR-1)"'),
     (BLOCK, "short cluster -am with no task ID", 'git commit -am "fix the thing"'),
