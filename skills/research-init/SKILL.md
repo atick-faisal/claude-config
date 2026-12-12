@@ -93,7 +93,7 @@ Goals in use mix these, often inside one bullet. Where the hard ones usually go:
 - **A non-goal** is direction when the paper leaves something out, and a rule when something must
   never happen, such as releasing private data.
 - **The question** often hides in the Problem section. It is direction.
-- **One line of two kinds is split**, each half in its own words.
+- **One line of two kinds is split**, each half keeping the words it had.
 
 **The costly mistake is moving a rule out**, because then nothing protects it. Ask about any line
 you cannot place, giving the kind you would pick and why, together with the questions in §4. Never
@@ -114,13 +114,18 @@ the human to commit it, and **STOP**.
 ### The slimmed goal
 
 - **What stays, stays word for word**, in the same order. Never tidy, sharpen or add a rule.
+- **Half of a split line must still read as a full sentence about the same thing.** Add only the few
+  words that takes, and never leave a "…" where the claim was. Cut down to "Consistency — … reported
+  for every dataset", a rule about one comparison turns into a rule about another.
 - **Keep every section heading**, because the shared skills look for them by name. An emptied
   section says: "None here. What the paper claims and leaves out is in `docs/direction.md`."
-- **Add one line at the end:** "The direction moved to `docs/direction.md` on <date>. Line numbers
-  cited before then refer to the old version: `git show pre-research-mode:docs/goal.md`."
-- **Never edit a file that cites the goal by line.** Count them with
-  `git grep -lE 'goal\.md:[0-9]'` for the proposal. A citation older than the goal's last edit had
-  already drifted, and resolves at the commit that wrote it, not at the tag.
+- **Add this at the end:** "The direction moved to `docs/direction.md` on <date>. The goal before
+  that is `git show pre-research-mode:docs/goal.md`. A line number cited elsewhere means the goal as
+  it was when the citing line was written: find that commit with `git blame`, then run
+  `git show <commit>:docs/goal.md`."
+- **Never edit a line that cites the goal by line number.** Count the files with
+  `git grep -lE 'goal\.md:[0-9]'` for the proposal. Never write, here or in a pin, that old line
+  numbers resolve at the tag: every edit to the goal moved them, so only the newest ones do.
 
 ### What leaves it
 
@@ -196,6 +201,8 @@ A pin is text outside the goal that would quietly bring the old plan back. Read 
 
 - the root `CLAUDE.md` outside its Planning section, every file it imports with `@`, and `AGENTS.md`;
 - the roadmap: `docs/roadmap.md`, or whatever this repo uses for one;
+- the README, the design doc and every other live doc that names the goal:
+  `git grep -n 'goal\.md' -- '*.md' ':!docs/goal.md' ':!docs/features' ':!docs/experiments'`;
 - the saved memories for this repo: `MEMORY.md` and every file beside it, in the memory directory
   your own instructions name. If that directory belongs to another project, say so and skip it.
 
@@ -238,7 +245,12 @@ does:
 
 ## 6. Propose
 
-Show all of this in one response, leaving out what does not apply:
+**First run the "Nothing was lost" check from §7 on the drafts**, against today's goal. Found after
+the yes, a lost line means changing words the human already approved.
+
+Show all of this in one response, leaving out what does not apply. **"In full" means in the response
+itself**, however long: every claim, exclusion and log entry, word for word. A draft file or a
+summary does not count. Only goal paragraphs that do not change may be given as a line range.
 
 1. **The goal, when §3 splits it:** every line that leaves, with its kind and where it goes; the
    slimmed file in full; and how many files cite it by line.
@@ -260,8 +272,8 @@ Then ask with the picker, in this order:
    the direction still in the goal does not work. On "nothing", **STOP**.
 2. **The pins, then the parked directions, each approved on its own.** Use tick lists
    (`multiSelect`): one option per item, naming the item and what changes, at most three to a
-   question, plus "None of these". Repeat until every item has been offered. An item left unticked
-   stays as it is.
+   question, plus "None of these". The picker holds four questions, so call it again for the rest,
+   and never put two items in one option to make them fit. An item left unticked stays as it is.
 
 Write nothing until the last answer is in. When only the Planning section is missing, propose only
 that.
@@ -321,11 +333,13 @@ Write only what was approved, in this order:
    stops halfway must not look finished.
 4. **The Planning section**, then the ticked pins and cards.
 
-Then check, and fix what fails:
+Then check, and fix what fails. A fix that changes words the human approved is named in the report:
 
 - **Nothing was lost.** Read `git diff pre-research-mode -- docs/goal.md`. Every removed line is in
   `docs/direction.md`, was shown as a path line, or is half of a split line whose other half stayed.
   Every added line is the other half of one, an emptied section's sentence, or the closing pointer;
+- **Old citations still resolve.** Follow the closing pointer for one citation from each version of
+  the goal that has any, and check that the text is what the citing line talks about;
 - `docs/direction.md` and every new card have no strip block and no `<angle-bracket>` placeholder
   left;
 - `git diff -- CLAUDE.md` shows the Planning section, the ticked pins and nothing else. Compare with
@@ -340,8 +354,8 @@ makes its own on first use.
 End with the closing block (`CLAUDE.md`, "How I like answers"). The Summary says that research mode
 is on, what the direction now says in a sentence, what was left as it was, and which facts are still
 open. The files are the human's to commit: `📝 docs(direction): turn on research mode [no-task]`. A
-new tag needs its own push, `git push origin pre-research-mode`. Until then the old line numbers
-resolve on this machine only.
+new tag needs its own push, `git push origin pre-research-mode`. Until then it exists on this machine
+only.
 
 **STOP**, and suggest `/explore`.
 
