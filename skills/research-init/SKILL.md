@@ -1,5 +1,5 @@
 ---
-description: Turn on research mode in a repo /project-init has onboarded — checks the goal and `just verify`, interviews for the direction, then writes docs/direction.md and the research version of the CLAUDE.md Planning section.
+description: Turn on research mode in a repo /project-init has onboarded, new or already in use — moves the direction out of docs/goal.md, writes docs/direction.md and the research version of the CLAUDE.md Planning section, then finds old text that still pins the starting plan.
 argument-hint: "[the question, claims, venue or deadline, in your own words]"
 disable-model-invocation: true
 ---
@@ -19,7 +19,9 @@ the "Exploring" section of `~/.claude/guidelines/research.md`. Read that section
 Read the whole file, then run it in order:
 
 ```
-check the repo → sort the goal → interview → show every proposed write → ask
+check the repo → sort the goal → split it, if a line has to leave → interview
+→ find old pins and parked directions, if the repo has work in it
+→ show every proposed write → ask
 yes → write → check → report → STOP (suggest /explore)
 ```
 
@@ -28,7 +30,9 @@ your turn, say nothing further, wait for the human. Right before a STOP or a que
 `PushNotification` (`status: "proactive"`) with one line that leads with what the human must do. A
 "not sent" result is expected; do not retry it.
 
-You write two files, `docs/direction.md` and one section of `CLAUDE.md`, and no others.
+You always write `docs/direction.md` and one section of `CLAUDE.md`. Only where the repo needs it,
+you also split `docs/goal.md`, once, and make the single edits and idea cards the human ticks.
+Nothing else.
 
 ---
 
@@ -46,14 +50,29 @@ Then look at the two files this skill writes:
 | `docs/direction.md` | Planning section in `CLAUDE.md` | Do |
 | --- | --- | --- |
 | absent | anything | the full run, from §2 |
-| present | not the research version | skip to §4 and propose the Planning section only |
+| present | not the research version | skip to §6 and propose the Planning section only |
 | present | the research version | say research mode is already on, write nothing, **STOP** |
 
-The section is the research version when it carries every line of the text in §4. Lines the human
+The section is the research version when it carries every line of the text in §6. Lines the human
 added to it do not count against it.
 
 **An existing `docs/direction.md` is never edited here**, not even to fill a gap. It changes by the
 rules in the guideline, with a log entry.
+
+**A goal is split at most once per repo**, and the tag `pre-research-mode` is what says so. Check
+with `git rev-parse -q --verify refs/tags/pre-research-mode`, then
+`git diff --quiet pre-research-mode -- docs/goal.md`:
+
+| Tag | Goal against the tag | Do |
+| --- | --- | --- |
+| absent | | §3 may split it |
+| present | the same | an earlier run stopped right after tagging: §3 may split it, and reuses the tag |
+| present | different | already split: never edit it again |
+
+Already split, but no `docs/direction.md`: an earlier run stopped halfway. Sort
+`git show pre-research-mode:docs/goal.md` in §2 to recover the lines that moved, and take only the
+log from §3, stopping at the tag. If today's goal still has a direction or path line in it, show it,
+ask the human to move it, and **STOP**.
 
 ## 2. Sort the goal
 
@@ -67,28 +86,78 @@ Read every line of `docs/goal.md` and put it in one of these:
 | **Direction** | the question, a claim, the venue, the deadline, what the paper leaves out | `docs/direction.md` |
 | **Path** | an architecture, loss, dataset, method or baseline we picked | nowhere: the agent picks it, idea by idea |
 
-Ask about any line you cannot place. Never guess one. A `<TODO: …>` marker is not a line to sort:
-mention it in the report and carry on.
+Goals in use mix these, often inside one bullet. Where the hard ones usually go:
 
-**Every line belongs in the goal:** go to §3.
+- **A success criterion** is a claim, so it is direction, success bar included. *How* it has to be
+  measured is a rule: the seeds, the intervals, the correction for many tests, the frozen splits.
+- **A non-goal** is direction when the paper leaves something out, and a rule when something must
+  never happen, such as releasing private data.
+- **The question** often hides in the Problem section. It is direction.
+- **One line of two kinds is split**, each half in its own words.
 
-**Any line is direction or path:** show those lines, each with its kind, and **STOP**. Left there,
-they would keep pulling every later task back to the starting plan, because `/feature-plan` and
-`/implement` check scope against the goal. This skill does not edit a goal. Say which case it is:
+**The costly mistake is moving a rule out**, because then nothing protects it. Ask about any line
+you cannot place, giving the kind you would pick and why, together with the questions in §4. Never
+guess one. A `<TODO: …>` marker is not a line to sort: mention it in the report and carry on.
 
-- **The repo is new**, with nothing in `docs/features/` or `docs/experiments/`: nothing depends on
-  the goal yet. Show how it would read without those lines, ask the human to make that edit, and
-  say to run `/research-init` again afterwards, passing the removed lines as its argument so they
-  are not lost.
-- **The repo already has work in it**: records and plans may cite the goal by line, so a quick edit
-  would break them. Say that splitting the goal of a repo in use is not supported here yet.
+**Every line belongs in the goal:** go to §4. **Any line is direction or path:** go to §3.
 
-## 3. Interview for the direction
+## 3. Split the goal
 
-Read `$ARGUMENTS`, the conversation, the README, `docs/goal.md`, and `docs/experiments/index.md` if
-there is one. Take each fact below from there when it is stated, and note where you found it.
-**Ask for the rest. Never invent one**: a claim the human never made becomes the thing every idea
-is measured against.
+`/feature-plan` and `/implement` check scope against the goal, so a direction left there keeps
+pulling every later task back to the starting plan. This is the only skill that may edit a goal.
+Everything in this section is a draft until §7.
+
+**The goal must be committed, with no uncommitted edits** (`git ls-files --error-unmatch` and
+`git status --porcelain` on it). Otherwise the tag would not hold the version being replaced. Ask
+the human to commit it, and **STOP**.
+
+### The slimmed goal
+
+- **What stays, stays word for word**, in the same order. Never tidy, sharpen or add a rule.
+- **Keep every section heading**, because the shared skills look for them by name. An emptied
+  section says: "None here. What the paper claims and leaves out is in `docs/direction.md`."
+- **Add one line at the end:** "The direction moved to `docs/direction.md` on <date>. Line numbers
+  cited before then refer to the old version: `git show pre-research-mode:docs/goal.md`."
+- **Never edit a file that cites the goal by line.** Count them with
+  `git grep -lE 'goal\.md:[0-9]'` for the proposal. A citation older than the goal's last edit had
+  already drifted, and resolves at the commit that wrote it, not at the tag.
+
+### What leaves it
+
+**Moving a line changes where it lives, not what it says.**
+
+- **A claim** may be shortened to one row, but it keeps its comparison, its dataset and its success
+  bar. A bar that drops on the way is a target moved to fit a result.
+- **Keep the claim IDs the repo already uses**, and number new ones after the highest. Old records
+  cite them.
+- **Something the paper promises**, such as a dataset or an audit, is a claim row too.
+- **Path lines go nowhere.** List them in the proposal. They stay readable at the tag.
+- **A change the human wants now** is a change of direction, with its own log entry dated today.
+
+### The log, from the goal's history
+
+Run `git log --follow --date=short --format='%h %ad %s' -- docs/goal.md` and read every diff, oldest
+first. Do not add `--reverse`: together with `--follow` it drops commits.
+
+- **The first version** becomes "Starting direction", dated by its commit.
+- **Each later commit that changed** the question, a claim, the venue, the deadline or an exclusion
+  gets one entry, dated by that commit, its hash at the end of the title. One that only corrected a
+  rule or a fact gets none.
+- **Why** comes from the commit message. If it does not say: "Not recorded."
+- **Results already known** names the records that bear on the question, without their numbers. Start
+  from the ledger as it stood then: `git show <hash>:docs/experiments/index.md`. **A missing or empty
+  ledger does not mean nothing was known**, because a repo often gets its ledger after its first
+  results. So also count records added later whose run date is earlier, and results the goal itself
+  quoted in that version. If you still find nothing: "Not recorded." Never "None.", which nobody can
+  vouch for now.
+- **The last entry is dated today**: "Moved here from `docs/goal.md`", naming the tag.
+
+## 4. Interview for the direction
+
+Read `$ARGUMENTS`, the conversation, the README, `docs/goal.md` with the lines §3 moves out of it,
+and `docs/experiments/index.md` if there is one. Take each fact below from there when it is stated,
+and note where you found it. **Ask for the rest. Never invent one**: a claim the human never made
+becomes the thing every idea is measured against.
 
 | Fact | What to settle | If there is none yet |
 | --- | --- | --- |
@@ -107,26 +176,95 @@ is measured against.
 - **Set the evidence level yourself, from the records.** With no record in `docs/experiments/` it is
   `none`, whatever the human remembers seeing. It is `confirmed` only as the template defines it. In
   doubt, take the lower level.
+- **A claim that a record already refutes** is not yours to drop. Link the record and ask: keep it,
+  reword it or drop it.
+- **In a repo with a ledger**, take the results already known from it, and ask only what was seen
+  outside it.
 
 Ask everything in one go. Facts with answers you can list, such as the phase, the venue and the
 deadline, go in the `AskUserQuestion` picker. Free text, such as the question and the claims, goes
 in a short numbered **Needs your input** list. If that list has anything in it, **STOP** after
 asking.
 
-## 4. Propose
+## 5. Find old pins and parked directions
 
-Show all of this in one response:
+Only in a repo with something in `docs/features/` or `docs/experiments/`. Otherwise go to §6.
 
-1. **`docs/direction.md` in full**, as it would be written, with a line on where each fact came from.
-2. **The Planning section before and after.** Point out every line in the old one that is not
+### Pins
+
+A pin is text outside the goal that would quietly bring the old plan back. Read all of these:
+
+- the root `CLAUDE.md` outside its Planning section, every file it imports with `@`, and `AGENTS.md`;
+- the roadmap: `docs/roadmap.md`, or whatever this repo uses for one;
+- the saved memories for this repo: `MEMORY.md` and every file beside it, in the memory directory
+  your own instructions name. If that directory belongs to another project, say so and skip it.
+
+| It is a pin when it | It is not a pin when it is |
+| --- | --- |
+| says not to suggest or try something, and the reason is not a rule | a rule or a fixed fact |
+| treats a question, claim, venue, deadline or method as settled | house style, or a footgun |
+| calls `docs/goal.md` immutable, or the home of the direction | a plain record of what happened |
+
+**Keep what happened, and remove the ban.** "Don't propose runs to chase the small-object claim"
+becomes "The small-object claim was closed on 2026-03-14 after record 024. Raise it again when there
+is something that record did not test."
+
+- **Roadmap:** never change, move, renumber or remove what is there, because commits and records cite
+  it. A pin gets a dated note on the line below it.
+- **Saved memory:** one edit covers the file, its `description` and its line in `MEMORY.md`, which is
+  the part every session loads. Never delete a memory. These files have no git history, so the
+  proposal shows the whole old text.
+- **Plans, ADRs, records, findings and runbooks** are history. Leave them, pins included. A feature
+  in progress finishes under its current plan.
+
+### Parked directions
+
+List every research direction that was refused, parked or dropped. Look in the lines going to "Out
+for now", the goal's history, the roadmap, the findings ledger, the Out of Scope sections in
+`docs/features/`, and the saved memories. A design option that lost in a plan's `## Resolved` is not
+one. Give each a line: what it was, when, why, where you found it, and whether the reason still
+holds.
+
+Each one the human ticks becomes a card from `~/.claude/templates/idea.md`, numbered as `/explore`
+does:
+
+- **Status** is `parked`, or `dropped` when a record or a paper refuted it. Never `open`:
+  `/explore IDEA-NN` reopens it, with a budget.
+- **Outcome** gives the reason, the original date and the link. If it was tried before, link those
+  records and say how many variants were tried, or that nobody counted.
+- **Variants tried** has no rows. **Cheapest test, budget and both signals** say "Not set. Decide
+  when this is reopened.", and "Why it could be new" says "Not checked yet.", unless a source says
+  more. Never invent one.
+
+## 6. Propose
+
+Show all of this in one response, leaving out what does not apply:
+
+1. **The goal, when §3 splits it:** every line that leaves, with its kind and where it goes; the
+   slimmed file in full; and how many files cite it by line.
+2. **`docs/direction.md` in full**, as it would be written, with a line on where each fact came from.
+3. **The Planning section before and after.** Point out every line in the old one that is not
    `/project-init`'s standard text: the human added it, so it is kept at the end of the new section
    unless they say otherwise. One that pins a direction or a path is the exception: name it and ask.
-3. **What becomes public.** This file holds unpublished ideas and is committed. If the repo has a
-   public remote, or a docs site that builds `docs/` without excluding `direction.md`, `ideas/` and
-   `reviews/`, say so first. The fix is the human's; never edit the site's config here.
+4. **Each pin**, numbered: the path and line, the old text, the new text.
+5. **Each parked direction**, numbered.
+6. **What becomes public.** `docs/direction.md` holds unpublished ideas and is committed. If the
+   repo has a public remote, or a docs site that builds `docs/` without excluding `direction.md`,
+   `ideas/` and `reviews/`, say so first. The fix is the human's; never edit the site's config here.
+   Name anything taken from a saved memory too: that text was private until now.
 
-Then ask with the picker: write both files (Recommended), change something first, or write nothing.
-When only the Planning section is missing, propose only that.
+Then ask with the picker, in this order:
+
+1. **The main files, as one choice:** write them (Recommended), change something first, or write
+   nothing. The goal, the direction and the Planning section go together, because research mode with
+   the direction still in the goal does not work. On "nothing", **STOP**.
+2. **The pins, then the parked directions, each approved on its own.** Use tick lists
+   (`multiSelect`): one option per item, naming the item and what changes, at most three to a
+   question, plus "None of these". Repeat until every item has been offered. An item left unticked
+   stays as it is.
+
+Write nothing until the last answer is in. When only the Planning section is missing, propose only
+that.
 
 ### `docs/direction.md`
 
@@ -137,8 +275,8 @@ and its last lines are your checklist of placeholders.
 - **No claims yet:** "None yet." replaces the whole claims table.
 - **Claims** are numbered from `C1`. **Rests on** links the records, or says "nothing yet". Never
   copy a number into it.
-- **The first log entry** is dated today and titled "Starting direction". **Why** is the human's
-  reason for this question, in a sentence or two.
+- **The log** is the one §3 drafted. If no line left the goal, it has one entry, dated today and
+  titled "Starting direction". **Why** is the human's reason for this question, in a sentence or two.
 
 ### The Planning section
 
@@ -171,21 +309,39 @@ direction. The rules are the "Exploring" section of `~/.claude/guidelines/resear
   (IDEA-07)`. A commit that belongs to neither says `[no-task]` instead.
 ```
 
-## 5. Write, check, report
+## 7. Write, check, report
 
-On a yes, write only what was approved. Then check, and fix what fails:
+Write only what was approved, in this order:
 
-- `docs/direction.md` has no strip block and no `<angle-bracket>` placeholder left;
-- `git diff -- CLAUDE.md` shows the Planning section and nothing else. Compare with what was there
-  before you wrote, in case the human had uncommitted edits;
-- `just verify` is as green as it was. A failure these two files did not cause is reported, not
+1. **The tag**, when §3 splits the goal and the tag is not there yet. Check again that the goal is
+   committed and clean, then run
+   `git tag -a pre-research-mode -m "docs/goal.md before the direction moved to docs/direction.md"`.
+2. **`docs/goal.md`**.
+3. **`docs/direction.md`**. It comes after the goal because it turns research mode on: a run that
+   stops halfway must not look finished.
+4. **The Planning section**, then the ticked pins and cards.
+
+Then check, and fix what fails:
+
+- **Nothing was lost.** Read `git diff pre-research-mode -- docs/goal.md`. Every removed line is in
+  `docs/direction.md`, was shown as a path line, or is half of a split line whose other half stayed.
+  Every added line is the other half of one, an emptied section's sentence, or the closing pointer;
+- `docs/direction.md` and every new card have no strip block and no `<angle-bracket>` placeholder
+  left;
+- `git diff -- CLAUDE.md` shows the Planning section, the ticked pins and nothing else. Compare with
+  what was there before you wrote, in case the human had uncommitted edits;
+- the roadmap's diff only adds lines;
+- `just verify` is as green as it was. A failure these edits did not cause is reported, not
   repaired.
 
-Create no `docs/ideas/`, `explore/` or `docs/reviews/`. Each command makes its own on first use.
+Create no `explore/` or `docs/reviews/`, and no `docs/ideas/` unless a card was ticked. Each command
+makes its own on first use.
 
 End with the closing block (`CLAUDE.md`, "How I like answers"). The Summary says that research mode
-is on, what the direction now says in a sentence, and which facts are still open. The files are the
-human's to commit: `📝 docs(direction): turn on research mode [no-task]`.
+is on, what the direction now says in a sentence, what was left as it was, and which facts are still
+open. The files are the human's to commit: `📝 docs(direction): turn on research mode [no-task]`. A
+new tag needs its own push, `git push origin pre-research-mode`. Until then the old line numbers
+resolve on this machine only.
 
 **STOP**, and suggest `/explore`.
 
@@ -193,11 +349,16 @@ human's to commit: `📝 docs(direction): turn on research mode [no-task]`.
 
 ## Guardrails
 
-- **Never edit `docs/goal.md`**, and never turn on research mode while it still holds the direction.
+- **Split `docs/goal.md` once per repo, never without the tag**, and never change the words of a rule
+  that stays. Never turn on research mode while the goal still holds the direction.
 - **Never overwrite or edit an existing `docs/direction.md`.**
 - **Never invent a question, a claim, an exclusion or its reason**, and never write "None." for
   results already known unless the human said so.
-- **Touch only the Planning section of `CLAUDE.md`**, and never drop a line the human added to it
-  without asking.
+- **Touch only the Planning section of `CLAUDE.md` and the ticked pins**, and never drop a line the
+  human added without asking.
+- **One tick, one edit.** Never bundle pins or parked directions, and never delete a saved memory.
+- **Never move, renumber or rewrite** a feature, a task ID, a record, a finding, an ADR or a roadmap
+  row.
 - **A second run on a finished repo writes nothing** and says so.
-- **Never stage or commit**, and never invoke another command from here.
+- **Never stage, commit or push.** The tag is the only git object you create. Never invoke another
+  command from here.
