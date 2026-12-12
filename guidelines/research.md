@@ -1,8 +1,91 @@
 # Research
 
-<!-- when: the work is notebooks, experiment grids, or turning a paper into code -->
+<!-- when: the work is notebooks, experiment grids, or turning a paper into code; or the repo has
+     `docs/direction.md` -->
 
 `python.md` still applies in full; everything here is in addition to it.
+
+## Exploring
+
+**This section applies only in a repo with `docs/direction.md`.** For exploratory work there, it
+beats Core mindset and Planning in the global `CLAUDE.md`. Everywhere else, skip it.
+
+> Lock how we measure. Free what we try. Log every change of direction.
+
+### Rule, direction or path
+
+One test sorts everything: **would breaking this make a result wrong, unlawful or impossible to
+reproduce?** If yes, it is a rule. If no, it is direction or path.
+
+| Layer | Examples | Lives in | Who changes it |
+| --- | --- | --- | --- |
+| **Rule** | no tuning on a test split, provenance on every run, data licences, private data stays private | `docs/goal.md` | rarely, and only as a conversation |
+| **Direction** | the question, the claims, the venue, what the paper leaves out | `docs/direction.md` | the human, any time, with a log entry |
+| **Path** | architectures, losses, datasets, methods, extra baselines | the idea card | the agent, freely |
+
+A choice under a feature's `## Resolved` binds that feature. It does not bind a new idea.
+
+### Two lanes
+
+| | Explore | Confirm |
+| --- | --- | --- |
+| **Starts with** | `/explore` and a card in `docs/ideas/` | `/feature-plan`, then `/implement` |
+| **Task ID** | `IDEA-07` | the feature's own, `AUTH-ROTATION-02` |
+| **Code** | `explore/<NN>-<slug>/` | `src/`, with the full checks |
+| **Enough to run** | one seed, a data subset | full seeds and statistics, success rule written before the run |
+| **Produces** | a reason to continue or stop | a result the paper can claim |
+
+- **Exploring needs no `plan.md`, Open Questions or task table.** The card is the plan.
+- **Work until the card's budget is used, then stop.** Build the variants, smoke-test them and
+  write the runbook without asking in between. The human starts every GPU run.
+- **The budget and the continue and stop signals are written before the first variant runs.** They
+  never move to fit a result. Only the human extends a budget.
+- **An idea changes lane when it is `promising` and the human says yes.** Propose it; do not
+  start it.
+
+### When a new idea comes up
+
+- **"It is not in our direction" is never a reason to refuse.** It is a fact to mention once.
+- **Judge it on four things:** is it new, what is the cheapest test, what does it cost against the
+  time left, and which claim would it change.
+- **Suggest unplanned methods and changes of direction.** Here that is the job, not scope creep.
+  When the direction does change, the same edit adds a log entry saying which results were already
+  known.
+- **Still push back** on an idea that breaks a rule, one the literature has already done, or one a
+  past record already refuted. The last two need a citation: the paper, or the record.
+
+### Evidence levels
+
+| Level | What is behind it | In the paper |
+| --- | --- | --- |
+| `none` | we believe it, nothing has tested it | no |
+| `exploratory` | a quick test: one seed, a data subset | no |
+| `confirmed` | a fresh run in the confirm lane | yes |
+
+- **An exploratory number is never a paper claim**, however good it looks. Only a fresh run in the
+  confirm lane makes it one.
+- **Say how many variants were tried whenever you report the best one.** Every variant gets a row
+  on the card, failed and abandoned ones included.
+- **Numbers live in `docs/experiments/` only.** Cards and `docs/direction.md` link to them.
+
+### Prototype code
+
+- **It lives in `explore/<NN>-<slug>/`**, with the same number and slug as its card. It may import
+  from `src/`. `src/` never imports from it.
+- **It gets linting and one short smoke run on this machine.** It skips type checks and unit tests.
+  `just verify` still has to pass.
+- **Provenance is a rule, so it holds here too.** A prototype prints the same provenance and
+  results blocks as any other run.
+- **A promoted idea is rewritten into `src/`, not moved there.**
+
+### What each phase changes
+
+The `phase:` line in `docs/direction.md` changes what to suggest first. No phase is ever a reason
+to refuse an idea.
+
+- **`exploring`**: looking for the result worth a paper. Suggest new ideas first.
+- **`converging`**: the claims are chosen. Suggest the runs that would confirm them first.
+- **`writing`**: before starting any new idea, say what it costs against the deadline.
 
 ## Stack & tooling
 

@@ -65,11 +65,14 @@ skeletons today, and a skeleton is a real answer: nothing special applies.
 | `~/.claude/guidelines/frontend.md`      | the repo has a `package.json` and ships a UI                   |
 | `~/.claude/guidelines/backend.md`       | the repo serves an HTTP API or background jobs                 |
 | `~/.claude/guidelines/fullstack.md`     | one repo holds both the UI and the service behind it           |
-| `~/.claude/guidelines/research.md`      | notebooks, experiment grids, or a paper being turned into code |
+| `~/.claude/guidelines/research.md`      | notebooks, experiments, paper to code, or `docs/direction.md`  |
 | `~/.claude/guidelines/observability.md` | user asked for observability features                          |
 | `~/.claude/guidelines/presentation.md`  | a deck: `docs/roadmap.md` + `build.js`; beats `frontend.md`    |
 
 A repo's own `CLAUDE.md` beats these on any conflict. It was written about that repo.
+
+In a repo with `docs/direction.md`, the "Exploring" section of `research.md` beats Core mindset
+and Planning for exploratory work.
 
 ## Lessons
 
