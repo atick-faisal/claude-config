@@ -1,7 +1,7 @@
 ---
 slug: research-exploration
 title: Research mode with room to explore
-status: planned
+status: in-progress
 created: 2026-12-12
 ---
 
