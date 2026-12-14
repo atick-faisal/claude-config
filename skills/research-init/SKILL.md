@@ -125,7 +125,8 @@ the human to commit it, and **STOP**.
   `git show <commit>:docs/goal.md`."
 - **Never edit a line that cites the goal by line number.** Count the files with
   `git grep -lE 'goal\.md:[0-9]'` for the proposal. Never write, here or in a pin, that old line
-  numbers resolve at the tag: every edit to the goal moved them, so only the newest ones do.
+  numbers resolve at the tag: every edit to the goal moved them, so only the newest ones do. A saved
+  memory is the one exception: see Pins.
 
 ### What leaves it
 
@@ -220,7 +221,9 @@ is something that record did not test."
   it. A pin gets a dated note on the line below it.
 - **Saved memory:** one edit covers the file, its `description` and its line in `MEMORY.md`, which is
   the part every session loads. Never delete a memory. These files have no git history, so the
-  proposal shows the whole old text.
+  proposal shows the whole old text. For the same reason `git blame` cannot date a memory that
+  cites the goal by line number, so that memory needs an edit even when the line is a rule: replace
+  the number with the rule's own words.
 - **Plans, ADRs, records, findings and runbooks** are history. Leave them, pins included. A feature
   in progress finishes under its current plan.
 
@@ -339,7 +342,8 @@ Then check, and fix what fails. A fix that changes words the human approved is n
   `docs/direction.md`, was shown as a path line, or is half of a split line whose other half stayed.
   Every added line is the other half of one, an emptied section's sentence, or the closing pointer;
 - **Old citations still resolve.** Follow the closing pointer for one citation from each version of
-  the goal that has any, and check that the text is what the citing line talks about;
+  the goal that has any, and check that the text is what the citing line talks about. No saved
+  memory still cites the goal by line number;
 - `docs/direction.md` and every new card have no strip block and no `<angle-bracket>` placeholder
   left;
 - `git diff -- CLAUDE.md` shows the Planning section, the ticked pins and nothing else. Compare with
