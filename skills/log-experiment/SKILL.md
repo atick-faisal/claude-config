@@ -171,8 +171,10 @@ are deleted, not marked `not recorded`.
   from an earlier run, a cell a resume skipped: each makes a number mean less than it looks, and
   each is invisible three weeks later. On a no-run record this carries what was **not** checked:
   the version the behaviour was observed under, and whether it was executed or reasoned about.
-- **Task** — the task ID that owns the run, or `[no-task]` when no row does, the same opt-out the
-  commit guard documents.
+- **Task** — the ID that owns the run: a task ID from a `tasks.md` row, or an `IDEA-NN` whose card
+  is in `docs/ideas/`. An idea run is recorded under its `IDEA-NN` as is, never as `[no-task]`,
+  because that ID is what marks the run as exploratory. `[no-task]` is only for a run that neither
+  a row nor a card owns, the same opt-out the commit guard documents.
 
 **Never invent.** A number the log does not contain, a comparison nobody ran, a caveat you
 assumed: leave it out, and ask about it as a closing question if it matters. A fabricated record is
@@ -212,7 +214,8 @@ was interrupted — usually `/implement <ID>`. Suggest; never invoke.
 
 It is a doc-only change and the human reviews and commits it. The guard wants the task ID **in
 parentheses** in the subject — `📝 docs(experiments): record <NNN> <what-ran> (<TASK-ID>)`, not a
-bare mention of it in the prose — or `[no-task]` when no row owns the run.
+bare mention of it in the prose. An idea run carries its `IDEA-NN` there the same way; use
+`[no-task]` only when neither a row nor a card owns the run.
 
 ---
 
