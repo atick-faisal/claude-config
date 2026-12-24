@@ -32,32 +32,41 @@
      Steps that run at once go in separate windows. Each window pastes step 0
      first, even one already open, and the step says so.
 
+     BREVITY — the human scans for the commands, so outside the code blocks a
+     step holds only, in this order:
+       - its heading;
+       - `**Before:** ...` — only if the human must act first (push, open a
+         new window, free a GPU). Omit the line otherwise;
+       - one line, `<what-it-does> · <duration>`: a single short clause and a
+         time such as `~45 s`, `~2 h` or `time unknown`;
+       - the code block;
+       - `**Go/no-go:** ...` — only if a later step depends on this output:
+         the output to check, and "if not, skip to Bundle". Omit otherwise.
+     No other prose: no "what this runs" paragraph, no expected output that
+     gates nothing, no warning that asks for no action.
+
      BUNDLE — copy the section verbatim. Its PowerShell writes the bundle
      format, and skills/log-experiment/unbundle.py reads it. That script's
      docstring is the spec, and `encode` in test_unbundle.py is the same
      writer in Python. Change all three together or none of them.
 
      Body placeholders after this block is deleted: <what-runs>, <TASK-ID>,
-     <yyyy-mm-dd>, <server-repo-path>, <git-sha>, <order>, <run-variables>,
-     <N>, <step-title>, <step-notes>, <what-ran>, <command>.
+     <yyyy-mm-dd>, <server-repo-path>, <git-sha>, <order>, <total-time>,
+     <run-variables>, <N>, <step-title>, <before>, <what-it-does>, <duration>,
+     <go-no-go>, <what-ran>, <command>.
 -->
 
 # Runbook — <what-runs> (<TASK-ID>)
 
-**Date:** <yyyy-mm-dd> · **Task:** <TASK-ID> · **Server repo:** `<server-repo-path>`
-**Expect:** `git log -1 --oneline` shows `<git-sha>` or later
-
-Paste the blocks into PowerShell on the server. If a window looks stalled, press Enter in it
-first: the console can freeze until it gets a key.
-
-**Order:** <order — which steps run one after another, which run at once in separate windows,
-and roughly how long each takes. Bundle always runs last.>
+`<yyyy-mm-dd>` · server repo `<server-repo-path>` · needs `<git-sha>` or later
+**Order:** <order — e.g. "one window: 0 → 1 → 2 → Bundle"; name parallel windows> · total <total-time>
 
 ---
 
-## 0. Session setup — paste into every window, even one already open
+## 0. Setup — every window, even one already open
 
-On the Mac first: `git push`, so the server can pull `<git-sha>`.
+**Before:** `git push` on the Mac.
+Pulls the code and sets the run variables · a few seconds
 
 ```powershell
 cd <server-repo-path>
@@ -75,7 +84,8 @@ New-Item -ItemType Directory -Force logs | Out-Null
 
 ## <N>. <step-title>
 
-<step-notes — what the step does, how long it takes, and what to do if it stops.>
+<before — `**Before:** ...`, only if the human must act first; else omit the line.>
+<what-it-does> · <duration>
 
 ```powershell
 if ($RUNBOOK -ne '<yyyy-mm-dd>-<TASK-ID>-<what-runs>') { Write-Warning "This window's step 0 is '$RUNBOOK', not this runbook's. Paste this runbook's step 0, then this step again." } else {
@@ -88,13 +98,13 @@ if ($RUNBOOK -ne '<yyyy-mm-dd>-<TASK-ID>-<what-runs>') { Write-Warning "This win
 }
 ```
 
+<go-no-go — `**Go/no-go:** ...`, only if a later step depends on this output; else omit the line.>
+
 ---
 
-## Bundle
+## Bundle — after every step printed FINISHED
 
-Run this once every step has printed FINISHED, in any window where step 0 has been pasted. It
-joins every dated `$TASK` log and CSV in `logs\` into one block of text, puts the block on the
-clipboard, and saves a copy as `logs\$D-$TASK-bundle.txt`.
+Joins every log into one block and copies it · a few seconds
 
 ```powershell
 & {
@@ -132,9 +142,9 @@ clipboard, and saves a copy as `logs\$D-$TASK-bundle.txt`.
 }
 ```
 
-On the Mac, run the two lines it printed. `/log-experiment` checks every file against its line
-count and checksum, writes them into `logs/`, and deletes the bundle file. If it refuses the
-bundle, it keeps the file and says why. Copy the bundle again on the server and save it again:
+**After:** on the Mac, run the two lines it printed.
+
+If `/log-experiment` refuses the bundle, copy it again on the server, then save it again on the Mac:
 
 ```powershell
 Set-Clipboard -Value ([IO.File]::ReadAllText((Get-Item "logs\$D-$TASK-bundle.txt").FullName))

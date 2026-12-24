@@ -41,8 +41,8 @@ a path or a SHA.** If one is missing, ask for it rather than writing something p
 - **`<server-repo-path>`** — from the newest runbook in `runbooks/`. If there is none, ask.
 - **`<git-sha>`** — `git rev-parse --short HEAD`. The server runs what was pushed, not this working
   tree. If `git status --porcelain` shows changes to the code the run uses, say so in one line.
-- **Durations** for `<order>` and `<step-notes>` — from an earlier log of the same command, else say
-  the duration is not known yet.
+- **Durations** for each step's `<duration>` and the header's `<total-time>` — `~<time>` from the
+  FINISHED line of an earlier log of the same command, else `time unknown`.
 
 ## 3. Name the file
 
@@ -73,6 +73,13 @@ placeholder replaced. Do not `cp`.
   results CSVs copied into `logs\`. Its last line lists every placeholder left in the body.
 - **The `## <N>. <step-title>` section repeats once per step**, numbered from 1, each ending with
   its `---` rule.
+- **Keep it terse.** The human scans the runbook for commands. Outside the code blocks it holds
+  only the headings, the header and Order lines, and per step an optional `**Before:**` line, one
+  `<what-it-does> · <duration>` line (a single short clause) and an optional `**Go/no-go:**` line.
+  The strip block's BREVITY rule says when each optional line applies. Why a step runs and what
+  its output means belong in the conversation, not the runbook. Anything the human must *do*
+  (open a new window, rename nothing) is a Before line; anything they must *check* before going
+  on is a Go/no-go line; everything else is left out.
 - **Copy the Bundle section exactly as written.** `skills/log-experiment/unbundle.py` reads its
   output and checks it against a line count and a checksum. One changed character can make every
   bundle fail on the Mac.
@@ -102,6 +109,7 @@ The commit guard needs the task ID **in parentheses** in the subject, for exampl
 
 - **Never invent a command, a path, a SHA or a task ID.** Ask instead.
 - **Never change the Bundle section.** It must keep the same format `unbundle.py` reads.
+- **Never add explanatory prose to a runbook.** One line per block says what it does and how long.
 - **Never overwrite, move or delete a runbook** this conversation did not write.
 - **Never write code.** If the run needs a change first, that is `/implement`'s job.
 - **Never push, stage or commit**, and never chain into `/log-experiment`.
