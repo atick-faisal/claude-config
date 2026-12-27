@@ -77,7 +77,7 @@ and Planning for exploratory work.
 
 ## Lessons
 
-@~/.GoogleDrive/Documents/Obsidian/Lessons/\_index.md
+@~/.GoogleDrive/Documents/Obsidian/Lessons/_index.md
 
 The index above is hard-won technical knowledge, one line per note. The text after `— when:`
 is a trigger condition.
