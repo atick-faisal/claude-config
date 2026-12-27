@@ -149,10 +149,8 @@ stated in the plan, say so and **STOP**; do not quietly widen the diff.
 
 ### The verify loop
 
-Run `just verify`. On failure, fix and rerun — **at most 3 fix attempts**, four runs in total.
-
-Loop quietly. The human does not need a play-by-play of a ruff autofix; surface only when you are
-green, when you hit the cap, or when one of the escalation triggers fires.
+Run `just verify`. On failure, fix and rerun — **at most 3 fix attempts**, four runs in total. If it is
+still red after the last one, escalate as below.
 
 Fix attempts are for **mechanical** failures: lint, formatting, an obvious type or import error, a
 test asserting something this task plainly and intentionally changed.

@@ -2,7 +2,7 @@
 description: Review a finished task's diff, group it into commits by logical scope, and commit each one with a gitmoji conventional message carrying the task ID.
 argument-hint: "<task-id>"
 disable-model-invocation: true
-allowed-tools: Read, Grep, Glob, Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git add:*), Bash(git commit:*)
+allowed-tools: Read, Grep, Glob, Bash(git rev-parse:*), Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git add:*), Bash(git commit:*)
 ---
 
 # Commit a task
@@ -44,6 +44,9 @@ refactor that rode along is its own commit or, better, excluded.
 Order the commits so each one is coherent on its own — implementation before the tests that import
 it.
 
+Before staging, list the paths that go into each commit, and the excluded paths with the reason for
+each.
+
 ### Message shape
 
 ```
@@ -51,7 +54,7 @@ it.
 ```
 
 Every commit from the task carries the same `(<TASK-ID>)`, which is what keeps a split traceable to
-one row and what Phase H's commit guard greps for. Scope is the area of the repo (`api`, `skills`,
+one row and what the commit guard hook checks for. Scope is the area of the repo (`api`, `skills`,
 `auth`), not the task. Subject in the imperative, no trailing period, keep it under ~72 chars.
 
 | | | | |

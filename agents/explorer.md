@@ -119,6 +119,6 @@ none — or the recommendation, with the evidence for it
 - what you could not verify, and what would settle it
 ```
 
-Keep the whole brief under about 60 lines. It gets relayed to the human verbatim, and a brief that
+Keep the brief short enough to read in full. It gets relayed to the human verbatim, and a brief that
 has to be summarised to be read is one the human never actually reads. Every file you cite must be
 one you opened. If the honest answer under a heading is "nothing found", write that — do not pad.

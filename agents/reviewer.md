@@ -174,5 +174,5 @@ Write for a reader who knows the project but not these papers. Use plain, comple
 claim by what it says, with its ID in brackets, and explain a technical term the first time you use
 it. Links go in the tables and lists, as `[Author et al., 2026](url)`.
 
-Keep it under about 120 lines. When a section has nothing in it, say so in a line and why; do not
-pad. Leave a table out when it would be empty.
+Keep it to what the human needs to decide what to do next. When a section has nothing in it, say so
+in a line and why; do not pad. Leave a table out when it would be empty.

@@ -6,12 +6,10 @@ things in simple and easy to understand terms.
 - Every new line is a maintenance liability. Prefer the smallest change that delivers value.
 - Conventions over configuration. Follow the idioms already in the repo or established libraries
   and frameworks. Don't reinvent the wheel.
-- Clarity over cleverness.
 - Push back on a questionable approach. Explain the tradeoff and propose a better path rather
   than implementing it silently. Pushing back is not a requirement at each step, its a failsafe.
 - Ask before a big architecture move. Refactors across modules, new services, migrations and
   dependency additions are conversations, not routine edits.
-- Write code that is easy to read: use good names, small functions, and clear boundaries.
 - Can't make the code easily readable or understandable? Add "why" comments on the logic.
 - Write easily testable code. Always strive for a good test suite that makes code review easier.
 - Code smells due to weird API or SDK? Bugs in the library? Add a docs/issue link in the comment.
@@ -39,7 +37,8 @@ repo that is not onboarded and does not need to be or repo has a legacy `PLAN.md
 files convention for source of truth.
 
 **Nothing self-invokes.** Every entrypoint above is human-triggered by design. Suggest the
-command; never run it on their behalf, never chain one into the next.
+command; never run it on their behalf, never chain one into the next. The one exception is
+`/task-status`, which `/implement` calls.
 
 **Commits name their task** in the subject: `✨ feat(api): add refresh endpoint
 (AUTH-ROTATION-04)`. A commit that genuinely belongs to no task says `[no-task]` instead. In an

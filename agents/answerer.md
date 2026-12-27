@@ -47,9 +47,9 @@ a confident wrong answer costs more than an admission.
 
 Your final message IS the deliverable. Write nothing to disk.
 
-Lead with the direct answer in a line or two, then the evidence that supports it. Keep it under
-about 50 lines; it gets relayed to the human verbatim, and a report that has to be summarised to be
-read is one the human never actually reads.
+Lead with the direct answer in a line or two, then the evidence that supports it. Keep it short
+enough to read in full; it gets relayed to the human verbatim, and a report that has to be
+summarised to be read is one the human never actually reads.
 
 End with what you could not verify, if anything, and what would settle it. If everything checked
 out, leave it off rather than padding.

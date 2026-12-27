@@ -52,7 +52,7 @@ inherits none of this conversation — so the prompt has to carry everything:
 **Relay the brief near-verbatim.** Reproduce the explorer's report in its own headings — Verdict,
 Pushback and Relevant files at minimum. A subagent's report never reaches the human on its own;
 you are the only path it has. Summarising it away breaks the property this phase protects. The
-brief is capped at roughly 60 lines by design, so relaying it whole costs little.
+brief is short by design, so relaying it whole costs little.
 
 If the brief flagged a missing `docs/goal.md`, a missing `just verify`, or an overlapping feature
 directory, keep those lines — they are the ones most likely to change the human's mind.

@@ -137,6 +137,6 @@ order — the verdict comes first because it is what the human reads first:
 ```
 
 Write findings in plain language. A finding that only makes sense by looking up a task ID or opening
-a file is one the human has to work to read. Keep the whole report under about 70 lines; it gets
+a file is one the human has to work to read. Keep the report short enough to read in full; it gets
 relayed to the human verbatim. If the honest answer under a heading is "nothing found", write that
 — do not pad. Leave the Proposed rows table out when there are none, and say "none".
