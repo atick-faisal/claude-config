@@ -396,7 +396,8 @@
     ]
   },
   "enabledPlugins": {
-    "remotion@remotion": true
+    "remotion@remotion": false,
+    "humanizer@humanizer": true
   },
   "extraKnownMarketplaces": {
     "caveman": {
@@ -409,6 +410,12 @@
       "source": {
         "source": "github",
         "repo": "remotion-dev/claude-code-plugin"
+      }
+    },
+    "humanizer": {
+      "source": {
+        "source": "github",
+        "repo": "blader/humanizer"
       }
     }
   },

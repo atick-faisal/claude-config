@@ -8,7 +8,25 @@
         "version": "4.0.542",
         "installedAt": "2026-11-11T07:19:39.362Z",
         "lastUpdated": "2026-11-11T07:19:39.362Z",
-        "gitCommitSha": "6ccd1852dddbd46f5ca1a8544fb30fb97f747b06"
+        "gitCommitSha": "6ccd1852dddbd46f5ca1a8544fb30fb97f747b06",
+        "entryDeclarations": {
+          "strict": true,
+          "sourceIsExternal": true
+        }
+      }
+    ],
+    "humanizer@humanizer": [
+      {
+        "scope": "user",
+        "installPath": "/Users/ai/.claude/plugins/cache/humanizer/humanizer/4.0.0",
+        "version": "4.0.0",
+        "installedAt": "2026-11-17T06:23:06.968Z",
+        "lastUpdated": "2026-11-17T06:23:06.968Z",
+        "gitCommitSha": "b48c832f0f809c1b5658edbb838c2521b72f2413",
+        "entryDeclarations": {
+          "strict": true,
+          "relativeSource": "./"
+        }
       }
     ]
   }
