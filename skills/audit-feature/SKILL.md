@@ -65,7 +65,9 @@ Then **STOP**.
 
 The suggested next step depends on the verdict:
 
-- **ready to merge** → `/code-review`, for the dedicated bug pass the audit does not do;
+- **ready to merge** → `/code-review`, for the dedicated bug pass the audit does not do. Mention
+  that `/pr` comes after it when the GitHub convention applies (`~/.claude/skills/issue/SKILL.md`,
+  "When this convention applies");
 - **not yet, only uncommitted work left** → `/commit-task`;
 - **not yet, with proposed rows** → none yet; the human's answer comes first.
 
@@ -99,5 +101,5 @@ in parentheses — `📝 docs(plan): add audit follow-up tasks (<first new ID>)`
 - **Never edit an existing row**, never change a Status cell (`/task-status` owns it), never
   renumber or reuse an ID.
 - **Never touch `plan.md`'s body**, `decisions.md`, `pitfalls.md`, `docs/goal.md`, or any code.
-- **Never invoke `/implement`, `/code-review` or `/commit-task`.** Suggest the next one.
+- **Never invoke `/implement`, `/code-review`, `/commit-task` or `/pr`.** Suggest the next one.
 - **Never stage or commit.**

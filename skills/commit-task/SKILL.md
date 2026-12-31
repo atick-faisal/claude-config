@@ -2,7 +2,7 @@
 description: Review a finished task's diff, group it into commits by logical scope, and commit each one with a gitmoji conventional message carrying the task ID.
 argument-hint: "<task-id>"
 disable-model-invocation: true
-allowed-tools: Read, Grep, Glob, Bash(git rev-parse:*), Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git add:*), Bash(git commit:*)
+allowed-tools: Read, Grep, Glob, Bash(git rev-parse:*), Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git add:*), Bash(git commit:*), Bash(git branch --show-current), Bash(gh repo view:*)
 ---
 
 # Commit a task
@@ -93,6 +93,14 @@ is still uncommitted and why (it should be exactly the excluded list).
 
 **End by wheeling back to the human for review.** No next command — the next step is a person
 reading the diff, or `/implement` on a task they choose.
+
+**The exception is finished work.** Suggest `/pr` when all three are true:
+
+- no row in the feature's `tasks.md` is left unfinished, or the task has no `tasks.md`;
+- the GitHub convention applies (`~/.claude/skills/issue/SKILL.md`, "When this convention applies");
+- the current branch is not the default one.
+
+Suggest; never invoke.
 
 ---
 
