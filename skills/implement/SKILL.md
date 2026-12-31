@@ -16,8 +16,8 @@ call it done until `just verify` is green.
 Read the whole file, then run it start to finish in **one turn**:
 
 ```
-resolve repo root → resolve the task → load context → check the gate → state the plan
-→ task-status in-progress → implement → verify loop → task-status done
+resolve repo root → resolve the task → load context → check the gate → check the branch
+→ state the plan → task-status in-progress → implement → verify loop → task-status done
 → closing block (suggest /commit-task)
 ```
 
@@ -27,6 +27,7 @@ resolve repo root → resolve the task → load context → check the gate → s
 - no ID was given — ask which task;
 - the ID is not on disk, in a fresh session — ask for the plan;
 - there is no `verify` gate;
+- the default branch is checked out and the GitHub convention applies — offer `/issue`;
 - `plan.md` does not say how to build the task — offer `/task-plan`;
 - an escalation trigger fires in the verify loop — Stuck, Judgment, Scope, Pre-existing red;
 - the next step is a destructive action.
@@ -119,6 +120,26 @@ Look for a `verify` recipe: `just --list`, or read the `justfile`. If there is n
 
 Check this *first*. A plan written out and then blocked on a missing gate wastes the human's
 reading on something knowable at the top.
+
+### Check the branch — also before you state the plan
+
+Only when the GitHub convention applies (`~/.claude/skills/issue/SKILL.md`, "When this convention
+applies"); otherwise skip this check.
+
+```
+gh repo view --json defaultBranchRef --jq .defaultBranchRef.name
+git branch --show-current
+```
+
+If the two names match, this work is about to be built on the default branch, with no issue and no
+branch of its own. Say so, ask with the picker, and **STOP**:
+
+- **Run `/issue` first** (recommended) — it creates the issue and the branch. End the turn
+  suggesting `/issue <slug or task ID>`; never invoke it, and never create the branch yourself.
+- **Carry on here** — build on the default branch, on purpose. Continue from this point.
+
+Ask once per feature or fix: if the human already chose to carry on in this conversation, do not
+ask again.
 
 ### State the plan
 
