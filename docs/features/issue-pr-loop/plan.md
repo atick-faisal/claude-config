@@ -1,7 +1,7 @@
 ---
 slug: issue-pr-loop
 title: GitHub Issue to PR Loop
-status: in-progress
+status: shipped
 created: 2026-12-31
 ---
 

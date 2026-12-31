@@ -25,7 +25,8 @@ Long-running work is planned before it is built, in a repo onboarded by `/projec
   section is settled law), `tasks.md` (the checklist and its task IDs), `decisions.md` (ADRs),
   and `pitfalls.md`. Agent state, not published docs.
 - `/feature-plan` starts a feature. `/implement` builds one task from an existing one.
-  `/project-init` onboards a repo that has neither. On demand: `/task-plan`, `/write-adr`,
+  `/project-init` onboards a repo that has neither. In software repos on GitHub, `/issue` records
+  the plan before the build and `/pr` closes it after. On demand: `/task-plan`, `/write-adr`,
   `/log-pitfall`, `/resolve-pitfall`, `/runbook`, `/log-experiment`, `/task-status`,
   `/commit-task`, `/audit-feature`, `/ask`, `/lesson`, `/deck-init`, `/deck-roadmap`,
   `/research-init`, `/explore`, `/paper-check`.
@@ -47,8 +48,8 @@ onboarded repo a hook blocks the alternative — worth knowing before the block,
 ## Next step
 
 End a response by naming the single most probable next command, when the workflow makes one
-obvious — `/feature-plan` finishing suggests `/implement`; `/implement` going green suggests
-`/commit-task`. It is a suggestion for the human to type. Skip it when several paths are
+obvious — `/feature-plan` finishing suggests `/issue` or `/implement`; `/implement` going green
+suggests `/commit-task`. It is a suggestion for the human to type. Skip it when several paths are
 equally valid; a guess is worse than silence. It goes on the last line of your text, below
 any **Needs your input** list, and it is the one place an ID is allowed. An `AskUserQuestion`
 call may still come after it — never move a question into text to keep this line last.

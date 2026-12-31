@@ -55,7 +55,8 @@ Work here is planned before it is built.
   checklist and its task IDs), `decisions.md` (ADRs), and `pitfalls.md`
   (footguns hit along the way). These are agent state, not published docs.
 - `/feature-plan` starts a new feature. `/implement` builds one task from an
-  existing one. `/task-plan`, `/write-adr`, `/log-pitfall` and
+  existing one. In software repos on GitHub, `/issue` records the plan first
+  and `/pr` closes it at the end. `/task-plan`, `/write-adr`, `/log-pitfall` and
   `/resolve-pitfall` are on-demand. None of them run on their own — a human
   types them.
 - Every commit names its task in the subject, e.g.
