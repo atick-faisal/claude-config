@@ -1,5 +1,5 @@
 ---
-description: Plan a new feature — dispatches read-only reconnaissance, relays the verdict, then either states an inline plan or scaffolds docs/features/<slug>/ spec docs.
+description: Plan a new feature — dispatches read-only reconnaissance, relays the verdict, then either states an inline plan or scaffolds docs/features/<slug>/ spec docs on a new branch.
 argument-hint: "<feature description>"
 disable-model-invocation: true
 ---
@@ -19,9 +19,9 @@ say nothing further, wait for the human.
 
 ```
 Turn 1  resolve repo root → dispatch explorer → relay brief → STOP
-Turn 2  human reacts → branch on the verdict:
+Turn 2  human reacts → follow the verdict:
           trivial | small     → state the inline plan → STOP (done)
-          moderate | complex  → derive slug → write plan.md → STOP
+          moderate | complex  → derive slug → create the branch → write plan.md → STOP
 Turn 3  human answers the Open Questions → move them to ## Resolved → STOP
 Turn 4  human approves → write tasks.md, decisions.md, pitfalls.md → STOP (done)
 ```
@@ -61,7 +61,7 @@ directory, keep those lines — they are the ones most likely to change the huma
 
 ---
 
-## Turn 2 — branch
+## Turn 2 — follow the verdict
 
 The verdict routes, the human overrides. "Spec it anyway" on a `small` verdict, or "just do it" on
 a `moderate` one, is the human's call to make — follow it. If they push back on the feature itself,
@@ -77,12 +77,15 @@ Nothing is written to `docs/`. State in conversation:
   disk records it, and `git log --grep` is how it gets looked up later. It exists so the commit
   carries a traceable reference and passes the commit guard.
 
-End with the closing block (`CLAUDE.md`, "How I like answers"), **STOP**, and suggest
-`/implement`.
+Create no branch on this path: a small plan that gets dropped should leave nothing behind.
+
+End with the closing block (`CLAUDE.md`, "How I like answers"), **STOP**, and suggest the next
+command: `/issue` when the GitHub convention applies (`~/.claude/skills/issue/SKILL.md`, "When
+this convention applies"), otherwise `/implement`.
 
 ### Spec path — `moderate` or `complex`
 
-Derive the slug, then instantiate `plan.md` — and only `plan.md`.
+Derive the slug, create the branch, then instantiate `plan.md` — and only `plan.md`.
 
 **Slug rules.** Kebab-case, two to four words, derived from what the feature *is*, not from the
 verbatim prompt: `auth-token-rotation`, not `add-refresh-token-rotation-to-the-auth-service`.
@@ -90,6 +93,31 @@ Upper-cased it becomes every task ID's prefix, so keep it short.
 
 **If `docs/features/<slug>/` already exists, STOP and ask.** Never write into or over an existing
 feature directory. The human chooses between a different slug and continuing the existing feature.
+
+**Create the branch before writing anything**, so the plan docs never land on the default branch.
+Only when the GitHub convention applies; otherwise skip this step and stay on the current branch.
+`~/.claude/skills/issue/SKILL.md` defines both the convention and the `<type>/<slug>` name.
+
+```
+gh repo view --json defaultBranchRef --jq .defaultBranchRef.name
+git branch --show-current
+git status --short
+git fetch origin
+git rev-list --count <default>..origin/<default>
+```
+
+Three cases **STOP and ask first**. Check all three, and ask about every one that is true in the
+same stop:
+
+- **There are uncommitted changes.** List them: they would move to the new branch too. Bring them
+  along, or wait while the human commits or stashes them.
+- **The current branch is not the default one.** The new branch would include its commits. Switch
+  to the default branch first, or branch from here on purpose.
+- **The local default branch is behind the remote** (the count is not 0). Suggest
+  `git pull --ff-only` on it first, or branch from the older commit.
+
+Then run `git checkout -b <type>/<slug>` and carry on with `plan.md` in the same turn. If any of
+these commands fails, for example because the branch already exists, report the output and **STOP**.
 
 **Instantiating a template.** Read the template from `~/.claude/templates/`, then Write the
 destination file with:
@@ -174,7 +202,8 @@ on: the subject needs a task ID **in parentheses**, e.g.
 For the scaffolding commit itself, which no single row owns, `[no-task]` in the subject is the
 honest and documented answer.
 
-End with the closing block (`CLAUDE.md`, "How I like answers"), **STOP**, and suggest
+End with the closing block (`CLAUDE.md`, "How I like answers"), **STOP**, and suggest the next
+command, chosen as on the inline path: `/issue` when the GitHub convention applies, otherwise
 `/implement`.
 
 ---
@@ -184,7 +213,10 @@ End with the closing block (`CLAUDE.md`, "How I like answers"), **STOP**, and su
 - **Never write outside `docs/features/<slug>/`.** `docs/goal.md` is immutable and this skill does
   not create it. If it is missing, note that in the relay and carry on.
 - **Never overwrite an existing feature directory.**
-- **Never skip a STOP**, never chain into `/implement`, never batch turns into one response.
+- **Never commit, stash, push or delete a branch.** Creating the feature's branch, and the switch or
+  pull the human picked, are the only git changes this skill makes.
+- **Never skip a STOP**, never chain into `/issue` or `/implement`, never batch turns into one
+  response.
 - **Every strip-block deleted, every placeholder filled.** Check before you finish the turn.
 - End with the next-step suggestion when the next step is obvious. It is a suggestion — you never
   invoke it yourself.
